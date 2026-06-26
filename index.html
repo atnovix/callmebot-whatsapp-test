@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>CallMeBot Test</title>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 60px auto; padding: 0 20px; }
+    input, textarea { width: 100%; padding: 8px; margin: 6px 0 14px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+    button { background: #25D366; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-size: 15px; cursor: pointer; width: 100%; }
+    button:hover { background: #1ebe57; }
+    #status { margin-top: 14px; padding: 10px; border-radius: 4px; display: none; font-size: 14px; }
+    .ok  { background: #d4edda; color: #155724; }
+    .err { background: #f8d7da; color: #721c24; }
+    label { font-weight: bold; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h2>📱 CallMeBot WhatsApp Test</h2>
+
+  <label>Telefoonnummer (internationaal, zonder +)</label>
+  <input id="phone" type="text" placeholder="31612345678">
+
+  <label>API Key</label>
+  <input id="apikey" type="text" placeholder="jouw API key">
+
+  <label>Bericht</label>
+  <textarea id="msg" rows="3">Test bericht van MEX Dashboard 🌡️</textarea>
+
+  <button onclick="send()">Verstuur WhatsApp bericht</button>
+  <div id="status"></div>
+
+  <script>
+    async function send() {
+      const phone  = document.getElementById('phone').value.trim();
+      const apikey = document.getElementById('apikey').value.trim();
+      const msg    = document.getElementById('msg').value.trim();
+      const status = document.getElementById('status');
+
+      if (!phone || !apikey || !msg) {
+        show('Vul alle velden in.', false);
+        return;
+      }
+
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(msg)}&apikey=${encodeURIComponent(apikey)}`;
+
+      try {
+        // CallMeBot heeft geen CORS-headers, dus we gebruiken no-cors
+        // We sturen de request en wachten — als er geen netwerk error is, is het verstuurd
+        const res = await fetch(url, { mode: 'no-cors' });
+        show('Bericht verstuurd! Controleer je WhatsApp.', true);
+      } catch (e) {
+        show('Fout: ' + e.message, false);
+      }
+    }
+
+    function show(msg, ok) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = ok ? 'ok' : 'err';
+      el.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
